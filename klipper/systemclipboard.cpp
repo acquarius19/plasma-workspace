@@ -32,7 +32,9 @@
 #include "historyitem.h"
 #include "klipper_debug.h"
 #include "updateclipboardjob.h"
+#ifdef PLASMA_WITH_WAYLAND
 #include <wayland-client-core.h>
+#endif
 
 #if HAVE_X11
 #include <X11/Xlib.h>

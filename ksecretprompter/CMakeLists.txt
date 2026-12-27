@@ -2,4 +2,6 @@
 # SPDX-FileCopyrightText: Marco Martin <notmart@gmail.com>
 
 add_subdirectory(src)
-add_subdirectory(tests)
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()

@@ -360,7 +360,9 @@ private:
     QTimer m_unhideTimer;
     Plasma::Types::BackgroundHints m_backgroundHints;
     KSvg::FrameSvg::EnabledBorders m_enabledBorders = KSvg::FrameSvg::AllBorders;
+#if HAVE_WAYLAND
     LayerShellQt::Window *m_layerWindow = nullptr;
+#endif
     QPointer<QScreen> m_lastScreen;
     QPointer<QScreen> m_screenToFollow;
     QMetaObject::Connection m_transientWindowVisibleWatcher;

@@ -1,5 +1,7 @@
+if (WITH_WAYLAND)
 add_subdirectory(mockserver)
 
+endif()
 include_directories(${CMAKE_CURRENT_BINARY_DIR}/.. ${CMAKE_CURRENT_SOURCE_DIR}/..)
 
 MACRO(PLASMASHELL_UNIT_TESTS)
@@ -42,7 +44,7 @@ MACRO(PLASMASHELL_UNIT_TESTS)
                             Plasma::Activities
                             KF6::ConfigCore
                             KF6::Service
-                            Plasma::KWaylandClient
+                            $<$<BOOL:${HAVE_WAYLAND}>:Plasma::KWaylandClient>
                             KF6::WindowSystem
                             KF6::Package
                             Plasma::Plasma
@@ -54,10 +56,10 @@ MACRO(PLASMASHELL_UNIT_TESTS)
                             KF6::GlobalAccel
                             Qt::Quick
                             Qt::DBus
-                            Wayland::Client
+                            $<$<BOOL:${WITH_WAYLAND}>:Wayland::Client>
                             Wayland::Server
                             PW::KWorkspace
-                            LayerShellQt::Interface
+                            $<$<BOOL:${HAVE_WAYLAND}>:LayerShellQt::Interface>
                             SharedClientTest
                                      )
                target_link_libraries(${_testname} KF6::ConfigQml)

@@ -1,21 +1,25 @@
 include(CheckCXXSourceCompiles)
 
-set(_appmenu_saved_required_libraries "${CMAKE_REQUIRED_LIBRARIES}")
-list(APPEND CMAKE_REQUIRED_LIBRARIES Qt::WaylandClientPrivate Qt::GuiPrivate)
-check_cxx_source_compiles("
-    #include <QtWaylandClient/private/qwaylanddisplay_p.h>
-    #include <QtWaylandClient/private/qwaylandwindow_p.h>
+if(WITH_WAYLAND)
+    set(_appmenu_saved_required_libraries "${CMAKE_REQUIRED_LIBRARIES}")
+    list(APPEND CMAKE_REQUIRED_LIBRARIES Qt::WaylandClientPrivate Qt::GuiPrivate)
+    check_cxx_source_compiles("
+        #include <QtWaylandClient/private/qwaylanddisplay_p.h>
+        #include <QtWaylandClient/private/qwaylandwindow_p.h>
 
-    int main()
-    {
-        auto display = static_cast<QtWaylandClient::QWaylandDisplay *>(nullptr);
-        auto device = static_cast<QtWaylandClient::QWaylandInputDevice *>(nullptr);
-        auto window = static_cast<QtWaylandClient::QWaylandWindow *>(nullptr);
-        display->setLastInputDevice(device, 1, window->waylandSurface());
-        return 0;
-    }
-" HAVE_QT_WAYLAND_SETLASTINPUTDEVICE_SURFACE)
-set(CMAKE_REQUIRED_LIBRARIES "${_appmenu_saved_required_libraries}")
+        int main()
+        {
+            auto display = static_cast<QtWaylandClient::QWaylandDisplay *>(nullptr);
+            auto device = static_cast<QtWaylandClient::QWaylandInputDevice *>(nullptr);
+            auto window = static_cast<QtWaylandClient::QWaylandWindow *>(nullptr);
+            display->setLastInputDevice(device, 1, window->waylandSurface());
+            return 0;
+        }
+    " HAVE_QT_WAYLAND_SETLASTINPUTDEVICE_SURFACE)
+    set(CMAKE_REQUIRED_LIBRARIES "${_appmenu_saved_required_libraries}")
+else()
+    set(HAVE_QT_WAYLAND_SETLASTINPUTDEVICE_SURFACE FALSE)
+endif()
 
 set(kded_appmenu_SRCS
     appmenu.cpp
@@ -43,19 +47,21 @@ endif()
 
 pkg_check_modules(XKBCommon REQUIRED IMPORTED_TARGET xkbcommon)
 
-qt_generate_wayland_protocol_client_sources(appmenu
-    PRIVATE_CODE
-    FILES
-        "${PLASMA_WAYLAND_PROTOCOLS_DIR}/plasma-shell.xml"
-)
+if(WITH_WAYLAND)
+    qt_generate_wayland_protocol_client_sources(appmenu
+        PRIVATE_CODE
+        FILES
+            "${PLASMA_WAYLAND_PROTOCOLS_DIR}/plasma-shell.xml"
+    )
+endif()
 
 target_link_libraries(appmenu
     Qt::DBus
-    Qt::WaylandClientPrivate
+    $<$<BOOL:${WITH_WAYLAND}>:Qt::WaylandClientPrivate>
     KF6::DBusAddons
     KF6::KIOCore
     KF6::WindowSystem
-    Wayland::Client
+    $<$<BOOL:${WITH_WAYLAND}>:Wayland::Client>
     PkgConfig::XKBCommon
     Plasma::PlasmaQuick
     dbusmenuqt
@@ -76,3 +82,7 @@ ecm_qt_declare_logging_category(appmenu
 
 install( FILES com.canonical.AppMenu.Registrar.xml DESTINATION ${KDE_INSTALL_DBUSINTERFACEDIR} )
 install( FILES org.kde.kappmenu.xml DESTINATION ${KDE_INSTALL_DBUSINTERFACEDIR} )
+
+target_compile_definitions(appmenu PRIVATE
+    $<$<BOOL:${WITH_WAYLAND}>:PLASMA_WITH_WAYLAND>
+)

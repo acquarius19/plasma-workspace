@@ -23,14 +23,18 @@
 
 #include <KAuthorized>
 #include <KStartupInfo>
+#if defined(PLASMA_WITH_WAYLAND)
 #include <KWaylandExtras>
+#endif
 #include <klocalizedstring.h>
 #include <kwindowsystem.h>
 #include <plasmaactivities/controller.h>
 
 #include <KPackage/Package>
 
+#if defined(PLASMA_WITH_WAYLAND)
 #include <LayerShellQt/Window>
+#endif
 
 using namespace Qt::StringLiterals;
 
@@ -43,13 +47,27 @@ DesktopView::DesktopView(Plasma::Corona *corona, QScreen *targetScreen)
     setColor(Qt::black);
     setFlags(Qt::Window | Qt::FramelessWindowHint);
 
+#if defined(PLASMA_WITH_WAYLAND)
     m_layerWindow = LayerShellQt::Window::get(this);
+#endif
+#if defined(PLASMA_WITH_WAYLAND)
     m_layerWindow->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
+#endif
+#if defined(PLASMA_WITH_WAYLAND)
     m_layerWindow->setExclusiveZone(-1);
+#endif
+#if defined(PLASMA_WITH_WAYLAND)
     m_layerWindow->setLayer(LayerShellQt::Window::LayerBackground);
+#endif
+#if defined(PLASMA_WITH_WAYLAND)
     m_layerWindow->setScope(QStringLiteral("desktop"));
+#endif
+#if defined(PLASMA_WITH_WAYLAND)
     m_layerWindow->setCloseOnDismissed(false);
+#endif
+#if defined(PLASMA_WITH_WAYLAND)
     m_layerWindow->setActivateOnShow(false);
+#endif
 
     if (targetScreen) {
         setScreenToFollow(targetScreen);
@@ -109,7 +127,9 @@ void DesktopView::setScreenToFollow(QScreen *screen)
         disconnect(m_screenToFollow.data(), &QScreen::geometryChanged, this, &DesktopView::screenGeometryChanged);
     }
     m_screenToFollow = screen;
+#if defined(PLASMA_WITH_WAYLAND)
     m_layerWindow->setScreen(screen);
+#endif
 
     setScreen(screen);
     connect(m_screenToFollow.data(), &QScreen::geometryChanged, this, &DesktopView::screenGeometryChanged);
@@ -387,6 +407,7 @@ bool DesktopView::handleKRunnerTextInput(QKeyEvent *e)
         if (!KAuthorized::authorize(QStringLiteral("run_command"))) {
             return false;
         }
+#if defined(PLASMA_WITH_WAYLAND)
         if (KWindowSystem::isPlatformWayland()) {
             if (!m_krunnerFuture.isCanceled()) {
                 m_krunnerFuture.cancel();
@@ -409,6 +430,9 @@ bool DesktopView::handleKRunnerTextInput(QKeyEvent *e)
                 QDBusConnection::sessionBus().asyncCall(message);
             });
         } else {
+#else
+        {
+#endif
             auto message = QDBusMessage::createMethodCall(QStringLiteral("org.kde.krunner"),
                                                           QStringLiteral("/org/kde/krunner"),
                                                           QStringLiteral("org.freedesktop.Application"),

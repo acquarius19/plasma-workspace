@@ -279,7 +279,7 @@ void WidgetExplorerPrivate::initRunningApplets()
         if (containment->containmentType() == Plasma::Containment::Desktop && containment->activity() != activitiesConsumer->currentActivity()) {
             continue;
         }
-        if (containment->screen() != -1) {
+        if (static_cast<int>(containment->screen()) != -1) {
             addContainment(containment);
         }
     }
@@ -292,7 +292,7 @@ void WidgetExplorerPrivate::screenAdded(int screen)
 {
     const QList<Containment *> containments = containment->corona()->containments();
     for (auto c : containments) {
-        if (c->screen() == screen) {
+        if (screen >= 0 && c->screen() == static_cast<uint>(screen)) {
             addContainment(c);
         }
     }
@@ -303,7 +303,7 @@ void WidgetExplorerPrivate::screenRemoved(int screen)
 {
     const QList<Containment *> containments = containment->corona()->containments();
     for (auto c : containments) {
-        if (c->screen() == screen) {
+        if (screen >= 0 && c->screen() == static_cast<uint>(screen)) {
             removeContainment(c);
         }
     }

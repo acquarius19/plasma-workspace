@@ -5,6 +5,9 @@
 */
 
 #include "screencasting.h"
+
+// PLASMA_NO_WAYLAND_SCREENCAST_GUARD
+#if defined(PLASMA_WITH_WAYLAND)
 #include <QDebug>
 #include <QGuiApplication>
 #include <QPointer>
@@ -87,5 +90,8 @@ std::unique_ptr<ScreencastingStream> Screencasting::createWindowStream(const QSt
     stream->init(stream_window(uuid, mode));
     return stream;
 }
+
+
+#endif
 
 #include "moc_screencasting.cpp"

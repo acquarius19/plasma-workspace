@@ -14,8 +14,10 @@
 #include <chrono>
 
 #include <knotification.h>
+#if defined(PLASMA_WITH_WAYLAND)
 #include <wayland-client.h>
 
+#endif
 K_PLUGIN_CLASS_WITH_JSON(KdedDeviceNotifications, "devicenotifications.json")
 
 using namespace std::chrono_literals;
@@ -264,6 +266,7 @@ void Udev::onSocketActivated()
     }
 }
 
+#if defined(PLASMA_WITH_WAYLAND)
 OutputDeviceRegistry::OutputDeviceRegistry()
     : QWaylandClientExtensionTemplate<OutputDeviceRegistry>(26)
 {
@@ -275,24 +278,32 @@ OutputDeviceRegistry::OutputDeviceRegistry()
         }
     });
 }
+#endif
 
+#if defined(PLASMA_WITH_WAYLAND)
 OutputDeviceRegistry::~OutputDeviceRegistry()
 {
     if (qGuiApp && isActive()) {
         kde_output_device_registry_v2_destroy(object());
     }
 }
+#endif
 
+#if defined(PLASMA_WITH_WAYLAND)
 int OutputDeviceRegistry::count() const
 {
     return m_outputDevices.size();
 }
+#endif
 
+#if defined(PLASMA_WITH_WAYLAND)
 void OutputDeviceRegistry::kde_output_device_registry_v2_finished()
 {
     delete this;
 }
+#endif
 
+#if defined(PLASMA_WITH_WAYLAND)
 void OutputDeviceRegistry::kde_output_device_registry_v2_output(struct ::kde_output_device_v2 *output)
 {
     auto outputDevice = m_outputDevices.emplace_back(std::make_unique<OutputDevice>(output)).get();
@@ -314,58 +325,80 @@ void OutputDeviceRegistry::kde_output_device_registry_v2_output(struct ::kde_out
         }
     });
 }
+#endif
 
+#if defined(PLASMA_WITH_WAYLAND)
 OutputDevice::OutputDevice(::kde_output_device_v2 *outputDevice)
     : kde_output_device_v2(outputDevice)
 {
 }
+#endif
 
+#if defined(PLASMA_WITH_WAYLAND)
 OutputDevice::~OutputDevice()
 {
     release();
 }
+#endif
 
+#if defined(PLASMA_WITH_WAYLAND)
 void OutputDevice::kde_output_device_v2_uuid(const QString &uuid)
 {
     m_uuid = uuid;
 }
+#endif
 
+#if defined(PLASMA_WITH_WAYLAND)
 void OutputDevice::kde_output_device_v2_name(const QString &name)
 {
     m_name = name;
 }
+#endif
 
+#if defined(PLASMA_WITH_WAYLAND)
 void OutputDevice::kde_output_device_v2_mode(struct ::kde_output_device_mode_v2 *mode)
 {
     new OutputDeviceMode(mode);
 }
+#endif
 
+#if defined(PLASMA_WITH_WAYLAND)
 void OutputDevice::kde_output_device_v2_done()
 {
     m_isInitialized = true;
     Q_EMIT done();
 }
+#endif
 
+#if defined(PLASMA_WITH_WAYLAND)
 void OutputDevice::kde_output_device_v2_removed()
 {
     Q_EMIT removed();
 }
+#endif
 
+#if defined(PLASMA_WITH_WAYLAND)
 bool OutputDevice::isInternal() const
 {
     return m_name.startsWith("eDP-"_L1) || m_name.startsWith("LVDS-"_L1) || m_name.startsWith("DSI-"_L1);
 }
+#endif
 
+#if defined(PLASMA_WITH_WAYLAND)
 bool OutputDevice::isVirtual() const
 {
     return m_name.startsWith("Virtual-"_L1);
 }
+#endif
 
+#if defined(PLASMA_WITH_WAYLAND)
 OutputDeviceMode::OutputDeviceMode(::kde_output_device_mode_v2 *mode)
     : QtWayland::kde_output_device_mode_v2(mode)
 {
 }
+#endif
 
+#if defined(PLASMA_WITH_WAYLAND)
 OutputDeviceMode::~OutputDeviceMode()
 {
     if (version() >= KDE_OUTPUT_DEVICE_MODE_V2_RELEASE_SINCE_VERSION) {
@@ -374,11 +407,14 @@ OutputDeviceMode::~OutputDeviceMode()
         kde_output_device_mode_v2_destroy(object());
     }
 }
+#endif
 
+#if defined(PLASMA_WITH_WAYLAND)
 void OutputDeviceMode::kde_output_device_mode_v2_removed()
 {
     delete this;
 }
+#endif
 
 KdedDeviceNotifications::KdedDeviceNotifications(QObject *parent, const QList<QVariant> &)
     : KDEDModule(parent)
@@ -393,17 +429,22 @@ KdedDeviceNotifications::KdedDeviceNotifications(QObject *parent, const QList<QV
     connect(&m_udev, &Udev::deviceAdded, this, &KdedDeviceNotifications::onDeviceAdded);
     connect(&m_udev, &Udev::deviceRemoved, this, &KdedDeviceNotifications::onDeviceRemoved);
 
+#if defined(PLASMA_WITH_WAYLAND)
     setupWaylandOutputListener();
+#endif
 }
 
 KdedDeviceNotifications::~KdedDeviceNotifications()
 {
     // The output device registry will be deleted when the finished event is received from the compositor.
+#ifdef PLASMA_WITH_WAYLAND
     if (m_outputRegistry) {
         m_outputRegistry->stop();
     }
+#endif
 }
 
+#if defined(PLASMA_WITH_WAYLAND)
 void KdedDeviceNotifications::setupWaylandOutputListener()
 {
     auto waylandApp = qGuiApp->nativeInterface<QNativeInterface::QWaylandApplication>();
@@ -455,6 +496,7 @@ void KdedDeviceNotifications::setupWaylandOutputListener()
     static const wl_callback_listener syncCallbackListener{syncDone};
     wl_callback_add_listener(syncCallback, &syncCallbackListener, this);
 }
+#endif
 
 void KdedDeviceNotifications::dismissUsbDeviceAdded()
 {
@@ -467,7 +509,9 @@ void KdedDeviceNotifications::dismissUsbDeviceAdded()
 void KdedDeviceNotifications::notifyOutputAdded()
 {
     const bool hadOutputs = m_lastOutputCount > 0;
+#ifdef PLASMA_WITH_WAYLAND
     m_lastOutputCount = m_outputRegistry->count();
+#endif
 
     if (m_deviceAddedTimer.isActive()) {
         return;
@@ -494,7 +538,9 @@ void KdedDeviceNotifications::notifyOutputAdded()
 
 void KdedDeviceNotifications::notifyOutputRemoved()
 {
+#ifdef PLASMA_WITH_WAYLAND
     m_lastOutputCount = m_outputRegistry->count();
+#endif
     const bool hasOutputs = m_lastOutputCount > 0;
 
     if (!hasOutputs) {

@@ -20,11 +20,14 @@
 #include <KLocalizedString>
 #include <KNotificationJobUiDelegate>
 #include <KService>
+#if defined(PLASMA_WITH_WAYLAND)
 #include <KWaylandExtras>
+#endif
 #include <Plasma/Applet>
 #include <PlasmaQuick/AppletQuickItem>
 
 #include <QIcon>
+#include <QFuture>
 #include <QQuickItem>
 
 using namespace Qt::StringLiterals;
@@ -533,7 +536,11 @@ void BackgroundAppsModel::openBackgroundApp(const QModelIndex &index)
         return;
     }
     const auto &app = m_backgroundApps.at(index.row());
+    #if defined(PLASMA_WITH_WAYLAND)
     auto tokenFuture = KWaylandExtras::xdgActivationToken(nullptr, app.appId);
+    #else
+    QFuture<QString> tokenFuture;
+    #endif
     tokenFuture.then([service = app.service](const QString &token) {
         auto job = new KIO::ApplicationLauncherJob(service);
         job->setStartupId(token.toUtf8());

@@ -25,6 +25,9 @@ namespace TaskManager
 
 class TASKMANAGER_EXPORT VirtualDesktopInfo : public QObject
 {
+#if !defined(PLASMA_WITH_WAYLAND)
+    friend class FallbackPrivate;
+#endif
     Q_OBJECT
     QML_ELEMENT
 

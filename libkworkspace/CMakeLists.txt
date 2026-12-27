@@ -47,7 +47,7 @@ target_link_libraries(kworkspace
         Qt::Qml
     PRIVATE
         Qt::DBus
-        Qt::WaylandClient
+        $<$<BOOL:${WITH_WAYLAND}>:Qt::WaylandClient>
         KF6::I18n
         KF6::WindowSystem
         KF6::Service
@@ -73,11 +73,13 @@ ecm_qt_declare_logging_category(kworkspace
     EXPORT PLASMAWORKSPACE
 )
 
-qt6_generate_wayland_protocol_client_sources(kworkspace
-    PRIVATE_CODE
-    FILES
-        ${PLASMA_WAYLAND_PROTOCOLS_DIR}/kde-output-order-v1.xml
-)
+if(WITH_WAYLAND)
+    qt6_generate_wayland_protocol_client_sources(kworkspace
+        PRIVATE_CODE
+        FILES
+            ${PLASMA_WAYLAND_PROTOCOLS_DIR}/kde-output-order-v1.xml
+    )
+endif()
 
 install(TARGETS kworkspace EXPORT libkworkspaceLibraryTargets ${KDE_INSTALL_TARGETS_DEFAULT_ARGS} )
 

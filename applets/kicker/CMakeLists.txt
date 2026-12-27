@@ -76,14 +76,16 @@ target_link_libraries(kickerplugin PRIVATE
                       KF6::Runner
                       KF6::Service
                       KF6::WindowSystem
-                      Wayland::Client
+                      $<$<BOOL:${WITH_WAYLAND}>:Wayland::Client>
                       PW::KWorkspace)
 
-qt_generate_wayland_protocol_client_sources(kickerplugin
-    PRIVATE_CODE
-    FILES
-        "${PLASMA_WAYLAND_PROTOCOLS_DIR}/plasma-shell.xml"
-)
+if(WITH_WAYLAND)
+    qt_generate_wayland_protocol_client_sources(kickerplugin
+        PRIVATE_CODE
+        FILES
+            "${PLASMA_WAYLAND_PROTOCOLS_DIR}/plasma-shell.xml"
+    )
+endif()
 
 if (${HAVE_APPSTREAMQT})
 target_link_libraries(kickerplugin PRIVATE AppStreamQt)

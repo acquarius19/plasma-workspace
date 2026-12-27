@@ -34,7 +34,9 @@
 #include <Plasma/Containment>
 #include <PlasmaQuick/AppletQuickItem>
 
+#if defined(PLASMA_WITH_WAYLAND)
 #include <LayerShellQt/Window>
+#endif
 
 using namespace std::chrono_literals;
 using namespace Qt::StringLiterals;
@@ -60,11 +62,21 @@ PanelView::PanelView(ShellCorona *corona, QScreen *targetScreen, QWindow *parent
     , m_lengthMode(FillAvailable)
     , m_backgroundHints(Plasma::Types::StandardBackground)
 {
+#if defined(PLASMA_WITH_WAYLAND)
     m_layerWindow = LayerShellQt::Window::get(this);
+#endif
+#if defined(PLASMA_WITH_WAYLAND)
     m_layerWindow->setLayer(LayerShellQt::Window::LayerTop);
+#endif
+#if defined(PLASMA_WITH_WAYLAND)
     m_layerWindow->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
+#endif
+#if defined(PLASMA_WITH_WAYLAND)
     m_layerWindow->setScope(QStringLiteral("dock"));
+#endif
+#if defined(PLASMA_WITH_WAYLAND)
     m_layerWindow->setCloseOnDismissed(false);
+#endif
 
     if (targetScreen) {
         setPosition(targetScreen->geometry().center());
@@ -548,38 +560,62 @@ KWindowEffects::SlideFromLocation PanelView::slideLocation() const
 
 void PanelView::updateLayerWindow()
 {
+#if defined(PLASMA_WITH_WAYLAND)
     if (!m_layerWindow) {
         return;
     }
+#endif
 
     QMargins margins;
+#if defined(PLASMA_WITH_WAYLAND)
     LayerShellQt::Window::Anchors anchors;
+#endif
+#if defined(PLASMA_WITH_WAYLAND)
     LayerShellQt::Window::Anchor edge;
+#endif
 
     switch (containment()->location()) {
     case Plasma::Types::TopEdge:
+#if defined(PLASMA_WITH_WAYLAND)
         anchors.setFlag(LayerShellQt::Window::AnchorTop);
+#endif
+#if defined(PLASMA_WITH_WAYLAND)
         edge = LayerShellQt::Window::AnchorTop;
+#endif
         break;
     case Plasma::Types::LeftEdge:
+#if defined(PLASMA_WITH_WAYLAND)
         anchors.setFlag(LayerShellQt::Window::AnchorLeft);
+#endif
+#if defined(PLASMA_WITH_WAYLAND)
         edge = LayerShellQt::Window::AnchorLeft;
+#endif
         break;
     case Plasma::Types::RightEdge:
+#if defined(PLASMA_WITH_WAYLAND)
         anchors.setFlag(LayerShellQt::Window::AnchorRight);
+#endif
+#if defined(PLASMA_WITH_WAYLAND)
         edge = LayerShellQt::Window::AnchorRight;
+#endif
         break;
     case Plasma::Types::BottomEdge:
     default:
+#if defined(PLASMA_WITH_WAYLAND)
         anchors.setFlag(LayerShellQt::Window::AnchorBottom);
+#endif
+#if defined(PLASMA_WITH_WAYLAND)
         edge = LayerShellQt::Window::AnchorBottom;
+#endif
         break;
     }
 
     if (formFactor() == Plasma::Types::Horizontal) {
         switch (m_alignment) {
         case Qt::AlignLeft:
+#if defined(PLASMA_WITH_WAYLAND)
             anchors.setFlag(LayerShellQt::Window::AnchorLeft);
+#endif
             if (m_lengthMode == PanelView::LengthMode::Custom) {
                 margins.setLeft(margins.left() + m_offset);
             }
@@ -587,20 +623,28 @@ void PanelView::updateLayerWindow()
         case Qt::AlignCenter:
             break;
         case Qt::AlignRight:
+#if defined(PLASMA_WITH_WAYLAND)
             anchors.setFlag(LayerShellQt::Window::AnchorRight);
+#endif
             if (m_lengthMode == PanelView::LengthMode::Custom) {
                 margins.setRight(margins.right() + m_offset);
             }
             break;
         }
         if (m_lengthMode == PanelView::LengthMode::FillAvailable) {
+#if defined(PLASMA_WITH_WAYLAND)
             anchors.setFlag(LayerShellQt::Window::AnchorLeft);
+#endif
+#if defined(PLASMA_WITH_WAYLAND)
             anchors.setFlag(LayerShellQt::Window::AnchorRight);
+#endif
         }
     } else {
         switch (m_alignment) {
         case Qt::AlignLeft:
+#if defined(PLASMA_WITH_WAYLAND)
             anchors.setFlag(LayerShellQt::Window::AnchorTop);
+#endif
             if (m_lengthMode == PanelView::LengthMode::Custom) {
                 margins.setTop(margins.top() + m_offset);
             }
@@ -608,21 +652,33 @@ void PanelView::updateLayerWindow()
         case Qt::AlignCenter:
             break;
         case Qt::AlignRight:
+#if defined(PLASMA_WITH_WAYLAND)
             anchors.setFlag(LayerShellQt::Window::AnchorBottom);
+#endif
             if (m_lengthMode == PanelView::LengthMode::Custom) {
                 margins.setBottom(margins.bottom() + m_offset);
             }
             break;
         }
         if (m_lengthMode == PanelView::LengthMode::FillAvailable) {
+#if defined(PLASMA_WITH_WAYLAND)
             anchors.setFlag(LayerShellQt::Window::AnchorTop);
+#endif
+#if defined(PLASMA_WITH_WAYLAND)
             anchors.setFlag(LayerShellQt::Window::AnchorBottom);
+#endif
         }
     }
 
+#if defined(PLASMA_WITH_WAYLAND)
     m_layerWindow->setAnchors(anchors);
+#endif
+#if defined(PLASMA_WITH_WAYLAND)
     m_layerWindow->setExclusiveEdge(edge);
+#endif
+#if defined(PLASMA_WITH_WAYLAND)
     m_layerWindow->setMargins(margins);
+#endif
 
     requestUpdate();
 }
@@ -674,7 +730,9 @@ void PanelView::positionAndResizePanel()
 
     // At least one QWindow setGeometry is needed to avoid a protocol error
     if (!size().isEmpty()) {
+#if defined(PLASMA_WITH_WAYLAND)
         m_layerWindow->setDesiredSize(geom.size());
+#endif
 
         // Should not be needed on Wayland in general, but popups and things like that still need it.
         // After all popups are ported to semantic positioning apis, this setPosition() can be removed.
@@ -1100,7 +1158,11 @@ void PanelView::setScreenToFollow(QScreen *screen)
     }
 
     // layer surfaces can't be moved between outputs, so hide and show the window on a new output
+#if defined(PLASMA_WITH_WAYLAND)
     const bool remap = m_layerWindow && isVisible();
+#else
+    const bool remap = false;
+#endif
     if (remap) {
         setVisible(false);
     }
@@ -1123,7 +1185,9 @@ void PanelView::setScreenToFollow(QScreen *screen)
 
     m_screenToFollow = screen;
 
+#if defined(PLASMA_WITH_WAYLAND)
     m_layerWindow->setScreen(screen);
+#endif
 
     setScreen(screen);
     adaptToScreen();
@@ -1419,7 +1483,11 @@ void PanelView::updateExclusiveZone()
     if (!containment()) {
         return;
     }
+#if defined(PLASMA_WITH_WAYLAND)
     if (m_corona->isEditMode() && m_layerWindow && m_layerWindow->exclusionZone() == -1) {
+#else
+    if (m_corona->isEditMode()) {
+#endif
         // We set the exclusve zone to make sure the ruler does not
         // overlap with the panel regardless of the visibility mode,
         // and to make all panels possible to interact with even if
@@ -1428,10 +1496,14 @@ void PanelView::updateExclusiveZone()
         // the panel configuration.
         switch (containment()->formFactor()) {
         case Plasma::Types::Horizontal:
+#if defined(PLASMA_WITH_WAYLAND)
             m_layerWindow->setExclusiveZone(thickness() + m_topFloatingPadding + m_bottomFloatingPadding);
+#endif
             break;
         case Plasma::Types::Vertical:
+#if defined(PLASMA_WITH_WAYLAND)
             m_layerWindow->setExclusiveZone(thickness() + m_leftFloatingPadding + m_rightFloatingPadding);
+#endif
             break;
         default:
             qWarning() << "Warning: unexpected panel formFactor:" << containment()->formFactor() << "Horizontal or Vertical expected";
@@ -1444,15 +1516,21 @@ void PanelView::updateExclusiveZone()
     switch (m_visibilityMode) {
     case NormalPanel:
         if (m_corona->shouldPanelReserveSpace(this)) {
+#if defined(PLASMA_WITH_WAYLAND)
             m_layerWindow->setExclusiveZone(thickness());
+#endif
         } else {
+#if defined(PLASMA_WITH_WAYLAND)
             m_layerWindow->setExclusiveZone(-1);
+#endif
         }
         break;
     case AutoHide:
     case DodgeWindows:
     case WindowsGoBelow:
+#if defined(PLASMA_WITH_WAYLAND)
         m_layerWindow->setExclusiveZone(-1);
+#endif
         break;
     }
     requestUpdate();
@@ -1462,7 +1540,7 @@ void PanelView::refreshContainment()
 {
     restore();
     Plasma::Containment *const cont = containment();
-    connect(m_corona, &Plasma::Corona::editModeChanged, this, [this](bool edit) {
+    connect(m_corona, &Plasma::Corona::editModeChanged, this, [this](bool /*edit*/) {
         updateExclusiveZone();
     });
     updateExclusiveZone();
@@ -1568,7 +1646,9 @@ void PanelView::refreshStatus(Plasma::Types::ItemStatus status)
         showTemporarily();
         setFlags(flags() | Qt::WindowDoesNotAcceptFocus);
 
+#if defined(PLASMA_WITH_WAYLAND)
         m_layerWindow->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
+#endif
         requestUpdate();
 
     } else if (status == Plasma::Types::AcceptingInputStatus) {
@@ -1576,7 +1656,9 @@ void PanelView::refreshStatus(Plasma::Types::ItemStatus status)
         setFlags(flags() & ~Qt::WindowDoesNotAcceptFocus);
         showTemporarily();
 
+#if defined(PLASMA_WITH_WAYLAND)
         m_layerWindow->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
+#endif
         requestUpdate();
 
         const auto nextItem = rootObject()->nextItemInFocusChain();
@@ -1594,7 +1676,9 @@ void PanelView::refreshStatus(Plasma::Types::ItemStatus status)
 
         restoreAutoHide();
         setFlags(flags() | Qt::WindowDoesNotAcceptFocus);
+#if defined(PLASMA_WITH_WAYLAND)
         m_layerWindow->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
+#endif
             requestUpdate();
     }
 }

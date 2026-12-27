@@ -32,7 +32,9 @@
 #include <KUser>
 #include <KWindowEffects>
 #include <KWindowSystem>
+#if HAVE_WAYLAND
 #include <LayerShellQt/Window>
+#endif
 
 #include <Plasma/Plasma>
 
@@ -46,7 +48,7 @@ constexpr auto PK_OFFLINE_PREPARED_FILENAME = "/var/lib/PackageKit/prepared-upda
 constexpr auto PK_OFFLINE_PREPARED_UPGRADE_FILENAME = "/var/lib/PackageKit/prepared-upgrade"_L1;
 constexpr auto PK_OFFLINE_TRIGGER_FILENAME = "/system-update"_L1;
 
-QFileInfo systemdUpdateTriggerFileInfo()
+[[maybe_unused]] QFileInfo systemdUpdateTriggerFileInfo()
 {
     QFileInfo info(PK_OFFLINE_TRIGGER_FILENAME);
     if (info.exists() && info.isSymLink()) {
@@ -66,20 +68,22 @@ static const QString s_login1RebootToBootLoaderEntry = QStringLiteral("RebootToB
 
 KSMShutdownDlg::KSMShutdownDlg(QQmlEngine *engine, KWorkSpace::ShutdownType sdtype, bool windowed, QScreen *screen)
     : QQuickView(engine, nullptr)
-    , m_result(false)
     , m_windowed(windowed)
+    , m_result(false)
 {
     // window stuff
     setColor(QColor(Qt::transparent));
     setScreen(screen);
 
     if (KWindowSystem::isPlatformWayland() && !m_windowed) {
+#if HAVE_WAYLAND
         if (auto w = LayerShellQt::Window::get(this)) {
             w->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityExclusive);
             w->setExclusiveZone(-1);
             w->setLayer(LayerShellQt::Window::LayerOverlay);
             w->setScreen(screen);
         }
+#endif
     }
 
     setResizeMode(QQuickView::SizeRootObjectToView);

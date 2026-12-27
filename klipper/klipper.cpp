@@ -22,7 +22,9 @@
 #include <KToggleAction>
 #include <KWindowSystem>
 
+#ifdef PLASMA_WITH_WAYLAND
 #include <PlasmaQuick/PlasmaShellWaylandIntegration>
+#endif
 
 #include "configdialog.h"
 #include "historycycler.h"
@@ -33,7 +35,9 @@
 #include "systemclipboard.h"
 
 #include <config-X11.h>
+#ifdef PLASMA_WITH_WAYLAND
 #include <wayland-client-core.h>
+#endif
 #if HAVE_X11
 #include <xcb/xcb.h>
 #include <xcb/xcb_aux.h>
@@ -266,9 +270,11 @@ bool Klipper::eventFilter(QObject *filtered, QEvent *event)
     const bool ret = QObject::eventFilter(filtered, event);
     auto menuWindow = qobject_cast<QWindow *>(filtered);
     if (menuWindow && event->type() == QEvent::Expose && menuWindow->isVisible()) {
+#ifdef PLASMA_WITH_WAYLAND
         auto integration = PlasmaShellWaylandIntegration::get(menuWindow);
         integration->openUnderCursor();
         integration->setRole(QtWayland::org_kde_plasma_surface::role_appletpopup);
+#endif
 
         menuWindow->removeEventFilter(this);
     }

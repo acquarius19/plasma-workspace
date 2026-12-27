@@ -6,14 +6,19 @@
 
 #pragma once
 
+#if defined(PLASMA_WITH_WAYLAND)
 #include "qwayland-zkde-screencast-unstable-v1.h"
+#endif
 
 #include <QObject>
+#if defined(PLASMA_WITH_WAYLAND)
 #include <QWaylandClientExtensionTemplate>
+#endif
 #include <qqmlregistration.h>
 
 #include <memory>
 
+#if defined(PLASMA_WITH_WAYLAND)
 class ScreencastingStream : public QObject, public QtWayland::zkde_screencast_stream_unstable_v1
 {
     Q_OBJECT
@@ -48,3 +53,32 @@ public:
     std::unique_ptr<ScreencastingStream> createOutputStream(const QString &outputName, pointer mode);
     std::unique_ptr<ScreencastingStream> createWindowStream(const QString &uuid, pointer mode);
 };
+#else
+
+class ScreencastingStream : public QObject
+{
+    Q_OBJECT
+
+public:
+    ScreencastingStream() = default;
+    ~ScreencastingStream() override = default;
+
+Q_SIGNALS:
+    void objectSerialArrived(quint64 objectSerial);
+    void created(quint32 nodeid);
+    void failed(const QString &error);
+    void closed();
+};
+
+class Screencasting : public QObject
+{
+    Q_OBJECT
+
+public:
+    explicit Screencasting(QObject *parent = nullptr)
+        : QObject(parent)
+    {
+    }
+    ~Screencasting() override = default;
+};
+#endif

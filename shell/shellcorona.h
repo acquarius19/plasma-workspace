@@ -324,8 +324,10 @@ private:
     QTimer m_appConfigSyncTimer;
 
     // For getting the active window on Wayland
+#if HAVE_WAYLAND
     KWayland::Client::PlasmaWindowManagement *m_waylandWindowManagement = nullptr;
     QPointer<KWayland::Client::PlasmaWindow> m_previousPlasmaWindow;
+#endif
     bool m_closingDown : 1;
     bool m_screenReorderInProgress = false;
     QString m_testModeLayout;

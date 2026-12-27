@@ -1,3 +1,5 @@
+// PLASMA_NO_WAYLAND_GUARD_BEGIN
+#if defined(PLASMA_WITH_WAYLAND)
 /*
     SPDX-FileCopyrightText: 2021 Vlad Zahorodnii <vlad.zahorodnii@kde.org>
 
@@ -11,7 +13,9 @@
 #include <KConfigGroup>
 #include <KConfigWatcher>
 
+#if defined(PLASMA_WITH_WAYLAND)
 #include <qwayland-plasma-window-management.h>
+#endif
 
 #include <QDebug>
 #include <QTimer>
@@ -249,3 +253,5 @@ int WaylandStartupTasksModel::rowCount(const QModelIndex &parent) const
 #include "waylandstartuptasksmodel.moc"
 
 #include "moc_waylandstartuptasksmodel.cpp"
+#endif
+// PLASMA_NO_WAYLAND_GUARD_END

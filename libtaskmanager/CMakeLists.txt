@@ -35,12 +35,14 @@ ecm_add_qml_module(taskmanager
 )
 
 
-qt6_generate_wayland_protocol_client_sources(taskmanager
-    PRIVATE_CODE
-    FILES ${PLASMA_WAYLAND_PROTOCOLS_DIR}/org-kde-plasma-virtual-desktop.xml
-    FILES ${PLASMA_WAYLAND_PROTOCOLS_DIR}/plasma-window-management.xml
-    FILES ${PLASMA_WAYLAND_PROTOCOLS_DIR}/zkde-screencast-unstable-v1.xml
-)
+if(WITH_WAYLAND)
+    qt6_generate_wayland_protocol_client_sources(taskmanager
+        PRIVATE_CODE
+        FILES ${PLASMA_WAYLAND_PROTOCOLS_DIR}/org-kde-plasma-virtual-desktop.xml
+        FILES ${PLASMA_WAYLAND_PROTOCOLS_DIR}/plasma-window-management.xml
+        FILES ${PLASMA_WAYLAND_PROTOCOLS_DIR}/zkde-screencast-unstable-v1.xml
+    )
+endif()
 
 generate_export_header(taskmanager)
 
@@ -60,7 +62,7 @@ target_link_libraries(taskmanager
         Qt::Concurrent
         Qt::DBus
         Qt::GuiPrivate
-        Qt::WaylandClient
+        $<$<BOOL:${WITH_WAYLAND}>:Qt::WaylandClient>
         Plasma::Activities
         KF6::ConfigCore
         KF6::I18n
@@ -129,3 +131,10 @@ install(EXPORT libtaskmanagerLibraryTargets
         NAMESPACE PW::
         DESTINATION ${CMAKECONFIG_INSTALL_DIR}
         FILE LibTaskManagerLibraryTargets.cmake )
+
+target_compile_definitions(taskmanager PRIVATE
+    $<$<BOOL:${WITH_WAYLAND}>:PLASMA_WITH_WAYLAND>
+)
+
+# PLASMA_NO_WAYLAND: kept taskmanager sources active
+

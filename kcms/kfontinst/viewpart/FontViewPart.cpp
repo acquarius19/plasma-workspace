@@ -32,7 +32,9 @@
 #include "config-fontinst.h"
 #include <KPluginFactory>
 #include <KStandardActions>
+#if HAVE_WAYLAND
 #include <KWaylandExtras>
+#endif
 #include <KWindowSystem>
 #include <KZip>
 #include <QTemporaryDir>
@@ -362,7 +364,11 @@ void CFontViewPart::install()
         };
 
         if (KWindowSystem::isPlatformWayland()) {
+            #if defined(PLASMA_WITH_WAYLAND)
             KWaylandExtras::exportToplevel(m_frame->window()->windowHandle()).then(this, runFontInst);
+            #else
+            runFontInst(QString());
+            #endif
         } else {
             runFontInst(QStringLiteral("0x%1").arg((unsigned int)m_frame->window()->winId(), 0, 16));
         }

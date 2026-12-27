@@ -568,7 +568,7 @@ void AppletsLayout::componentComplete()
         // When the screen geometry changes, we need to know the geometry just before it did, so we can apply out heuristic of keeping the distance with borders
         // constant
         connect(m_containment->corona(), &Plasma::Corona::screenGeometryChanged, this, [this](int id) {
-            if (m_containment->screen() == id) {
+            if (id >= 0 && m_containment->screen() == static_cast<uint>(id)) {
                 m_geometryBeforeResolutionChange = QRectF(x(), y(), width(), height());
                 m_layoutChangeTimer->start();
             }

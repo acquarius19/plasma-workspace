@@ -1,3 +1,4 @@
+if(WITH_WAYLAND)
 # SPDX-License-Identifier: BSD-2-Clause
 # SPDX-FileCopyrightText: Marco Martin <notmart@gmail.com>
 
@@ -21,3 +22,4 @@ target_link_libraries(ksecretpromptertest
     KF6::I18n
     KF6::WindowSystem
 )
+endif()

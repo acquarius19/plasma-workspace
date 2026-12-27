@@ -10,7 +10,9 @@
 #include <KWindowSystem>
 #include <KX11Extras>
 
+#if defined(PLASMA_WITH_WAYLAND)
 #include <qwayland-org-kde-plasma-virtual-desktop.h>
+#endif
 
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -18,7 +20,9 @@
 #include <QDBusPendingReply>
 #include <QGuiApplication>
 #include <QScreen>
+#if defined(PLASMA_WITH_WAYLAND)
 #include <QWaylandClientExtension>
+#endif
 #include <algorithm>
 
 namespace X11Info
@@ -114,6 +118,7 @@ void VirtualDesktopInfo::Private::navigationWrappingAroundChanged(bool newVal)
     Q_EMIT navigationWrappingAroundChanged();
 }
 
+#if defined(PLASMA_WITH_WAYLAND)
 class PlasmaVirtualDesktop : public QObject, public QtWayland::org_kde_plasma_virtual_desktop
 {
     Q_OBJECT
@@ -462,14 +467,41 @@ void VirtualDesktopInfo::WaylandPrivate::requestRemoveDesktop(quint32 position)
 
     virtualDesktopManagement->request_remove_virtual_desktop(virtualDesktops.at(position)->id);
 }
+#endif
 
 VirtualDesktopInfo::Private *VirtualDesktopInfo::d = nullptr;
+
+// PLASMA_NO_WAYLAND_FALLBACK_PRIVATE
+#if !defined(PLASMA_WITH_WAYLAND)
+class Q_DECL_HIDDEN FallbackPrivate : public VirtualDesktopInfo::Private
+{
+public:
+    void init() override {}
+    QVariant currentDesktop() const override { return {}; }
+    QVariant currentDesktopByScreenName(const QString &screenName) const override { Q_UNUSED(screenName); return {}; }
+    int numberOfDesktops() const override { return 1; }
+    QVariantList desktopIds() const override { return {QStringLiteral("0")}; }
+    QStringList desktopNames() const override { return {}; }
+    quint32 position(const QVariant &desktop) const override { Q_UNUSED(desktop); return 0; }
+    int desktopLayoutRows() const override { return 1; }
+    void requestActivate(const QVariant &desktop) override { Q_UNUSED(desktop); }
+    void requestActivateOnScreen(const QVariant &desktop, const QString &screenName) override { Q_UNUSED(desktop); Q_UNUSED(screenName); }
+    void requestCreateDesktop(quint32 position) override { Q_UNUSED(position); }
+    void requestRemoveDesktop(quint32 position) override { Q_UNUSED(position); }
+};
+#endif
+// END // PLASMA_NO_WAYLAND_FALLBACK_PRIVATE
+
 
 VirtualDesktopInfo::VirtualDesktopInfo(QObject *parent)
     : QObject(parent)
 {
     if (!d) {
+#if defined(PLASMA_WITH_WAYLAND)
         d = new VirtualDesktopInfo::WaylandPrivate;
+#else
+        d = new FallbackPrivate;
+#endif
     } else {
         ++d->refCount;
     }
@@ -485,6 +517,9 @@ VirtualDesktopInfo::VirtualDesktopInfo(QObject *parent)
 
 VirtualDesktopInfo::~VirtualDesktopInfo()
 {
+    if (!d) {
+        return;
+    }
     --d->refCount;
 
     if (!d->refCount) {

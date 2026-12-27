@@ -43,10 +43,12 @@
 #include <PlasmaActivities/Consumer>
 #include <PlasmaActivities/Controller>
 
+#if HAVE_WAYLAND
 #include <KWayland/Client/connection_thread.h>
 #include <KWayland/Client/plasmashell.h>
 #include <KWayland/Client/plasmawindowmanagement.h>
 #include <KWayland/Client/registry.h>
+#endif
 #include <qassert.h>
 
 #include "alternativeshelper.h"
@@ -1354,9 +1356,11 @@ PanelView *ShellCorona::panelView(Plasma::Containment *containment) const
 
 void ShellCorona::savePreviousWindow()
 {
+#if HAVE_WAYLAND
     if (m_waylandWindowManagement && !m_previousPlasmaWindow) {
         m_previousPlasmaWindow = m_waylandWindowManagement->activeWindow();
     }
+#endif
 }
 
 void ShellCorona::restorePreviousWindow()
@@ -1365,16 +1369,20 @@ void ShellCorona::restorePreviousWindow()
         return;
     }
 
+#if HAVE_WAYLAND
     if (m_previousPlasmaWindow) {
         m_previousPlasmaWindow->requestActivate();
     }
 
     clearPreviousWindow();
+#endif
 }
 
 void ShellCorona::clearPreviousWindow()
 {
+#if HAVE_WAYLAND
     m_previousPlasmaWindow = nullptr;
+#endif
 }
 
 ///// SLOTS
@@ -2895,6 +2903,7 @@ bool DismissPopupEventFilter::eventFilter(QObject *watched, QEvent *event)
 
 void ShellCorona::setupWaylandIntegration()
 {
+#if HAVE_WAYLAND
     using namespace KWayland::Client;
     ConnectionThread *connection = ConnectionThread::fromApplication(this);
     if (!connection) {
@@ -2908,6 +2917,7 @@ void ShellCorona::setupWaylandIntegration()
     registry->setup();
     connection->roundtrip();
     qApp->installEventFilter(new DismissPopupEventFilter(this));
+#endif
 }
 
 ScreenPool *ShellCorona::screenPool() const

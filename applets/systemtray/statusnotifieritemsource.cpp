@@ -13,11 +13,14 @@
 #include <KIconColors>
 #include <KIconEngine>
 #include <KIconLoader>
+#if defined(PLASMA_WITH_WAYLAND)
 #include <KWaylandExtras>
+#endif
 #include <KWindowSystem>
 #include <Plasma/Theme>
 
 #include <QApplication>
+#include <QFuture>
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
@@ -63,7 +66,11 @@ protected:
             sendClickedEvent(id);
             return;
         }
+        #if defined(PLASMA_WITH_WAYLAND)
         auto tokenFuture = KWaylandExtras::xdgActivationToken(menu()->window()->windowHandle(), {});
+        #else
+        QFuture<QString> tokenFuture;
+        #endif
         tokenFuture.then(m_source, [this, id](const QString &token) {
             m_source->provideXdgActivationToken(token);
             sendClickedEvent(id);

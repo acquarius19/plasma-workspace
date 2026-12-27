@@ -1,3 +1,5 @@
+// PLASMA_NO_WAYLAND_GUARD_BEGIN
+#if defined(PLASMA_WITH_WAYLAND)
 /*
     SPDX-FileCopyrightText: 2016 Eike Hein <hein@kde.org>
 
@@ -13,7 +15,9 @@
 #include <KSycoca>
 #include <KWindowSystem>
 
+#if defined(PLASMA_WITH_WAYLAND)
 #include <qwayland-plasma-window-management.h>
+#endif
 
 #include <QDateTime>
 #include <QFuture>
@@ -1355,3 +1359,5 @@ QList<QUuid> WaylandTasksModel::winIdsFromMimeData(const QMimeData *mimeData, bo
 #include "waylandtasksmodel.moc"
 
 #include "moc_waylandtasksmodel.cpp"
+#endif
+// PLASMA_NO_WAYLAND_GUARD_END

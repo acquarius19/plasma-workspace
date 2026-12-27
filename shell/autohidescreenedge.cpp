@@ -10,16 +10,19 @@
 #include "debug.h"
 #include "panelview.h"
 
+#if defined(PLASMA_WITH_WAYLAND)
 #include "qwayland-kde-screen-edge-v1.h"
+#include <QtWaylandClient/QWaylandClientExtension>
+#include <QtWaylandClient/QtWaylandClientVersion>
+#include <qpa/qplatformwindow_p.h>
+#endif
 
 #include <KWindowSystem>
 
 #include <QDebug>
 #include <QWindow>
-#include <QtWaylandClient/QWaylandClientExtension>
-#include <QtWaylandClient/QtWaylandClientVersion>
-#include <qpa/qplatformwindow_p.h>
 
+#if defined(PLASMA_WITH_WAYLAND)
 class WaylandScreenEdgeManagerV1 : public QWaylandClientExtensionTemplate<WaylandScreenEdgeManagerV1>, public QtWayland::kde_screen_edge_manager_v1
 {
     Q_OBJECT
@@ -169,6 +172,42 @@ void WaylandAutoHideScreenEdge::destroy()
 {
     m_edge.reset();
 }
+
+#else
+
+class WaylandAutoHideScreenEdge final : public AutoHideScreenEdge
+{
+public:
+    explicit WaylandAutoHideScreenEdge(PanelView *view)
+        : AutoHideScreenEdge(view)
+    {
+    }
+
+    ~WaylandAutoHideScreenEdge() override = default;
+
+    bool eventFilter(QObject *, QEvent *) override
+    {
+        return false;
+    }
+
+    void deactivate() override
+    {
+    }
+
+    void activate() override
+    {
+    }
+
+    bool create()
+    {
+        return false;
+    }
+
+    void destroy()
+    {
+    }
+};
+#endif
 
 AutoHideScreenEdge::AutoHideScreenEdge(PanelView *view)
     : QObject(view)

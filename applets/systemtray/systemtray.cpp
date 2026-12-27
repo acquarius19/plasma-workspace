@@ -18,6 +18,7 @@
 #include "systemtraysettings.h"
 
 #include <QGuiApplication>
+#include <QFuture>
 #include <QMenu>
 #include <QMetaMethod>
 #include <QMetaObject>
@@ -35,7 +36,9 @@
 #include <KAcceleratorManager>
 #include <KActionCollection>
 #include <KSharedConfig>
+#if defined(PLASMA_WITH_WAYLAND)
 #include <KWaylandExtras>
+#endif
 #include <KWindowSystem>
 
 using namespace Qt::StringLiterals;
@@ -524,8 +527,13 @@ void SystemTray::activate(const QString &service, QPoint pos, QQuickItem *status
         Qt::SingleShotConnection);
 
     QWindow *window = nullptr;
+    Q_UNUSED(window);
 
+    #if defined(PLASMA_WITH_WAYLAND)
     auto tokenFuture = KWaylandExtras::xdgActivationToken(window, {});
+    #else
+    QFuture<QString> tokenFuture;
+    #endif
     tokenFuture.then(source, [source, service, pos](const QString &token) {
         source->provideXdgActivationToken(token);
         source->activate(pos.x(), pos.y());
@@ -542,8 +550,13 @@ void SystemTray::secondaryActivate(const QString &service, QPoint pos)
     }
 
     QWindow *window = nullptr;
+    Q_UNUSED(window);
 
+    #if defined(PLASMA_WITH_WAYLAND)
     auto tokenFuture = KWaylandExtras::xdgActivationToken(window, {});
+    #else
+    QFuture<QString> tokenFuture;
+    #endif
     tokenFuture.then(source, [source, pos](const QString &token) {
         source->provideXdgActivationToken(token);
         source->secondaryActivate(pos.x(), pos.y());
@@ -572,8 +585,13 @@ void SystemTray::openContextMenu(const QString &service, QPoint pos, QQuickItem 
         Qt::SingleShotConnection);
 
     QWindow *window = nullptr;
+    Q_UNUSED(window);
 
+    #if defined(PLASMA_WITH_WAYLAND)
     auto tokenFuture = KWaylandExtras::xdgActivationToken(window, {});
+    #else
+    QFuture<QString> tokenFuture;
+    #endif
     tokenFuture.then(source, [source, pos](const QString &token) {
         source->provideXdgActivationToken(token);
         source->contextMenu(pos.x(), pos.y());

@@ -19,13 +19,15 @@ set(SharedClientTest_LIB_SRCS
 
 add_library(SharedClientTest OBJECT)
 
-qt6_generate_wayland_protocol_client_sources(SharedClientTest
-    PRIVATE_CODE
-    FILES
-        ${PLASMA_WAYLAND_PROTOCOLS_DIR}/kde-primary-output-v1.xml
-        ${PLASMA_WAYLAND_PROTOCOLS_DIR}/kde-output-order-v1.xml
-        ${PLASMA_WAYLAND_PROTOCOLS_DIR}/kde-screen-edge-v1.xml
-)
+if(WITH_WAYLAND)
+    qt6_generate_wayland_protocol_client_sources(SharedClientTest
+        PRIVATE_CODE
+        FILES
+            ${PLASMA_WAYLAND_PROTOCOLS_DIR}/kde-primary-output-v1.xml
+            ${PLASMA_WAYLAND_PROTOCOLS_DIR}/kde-output-order-v1.xml
+            ${PLASMA_WAYLAND_PROTOCOLS_DIR}/kde-screen-edge-v1.xml
+    )
+endif()
 qt6_generate_wayland_protocol_server_sources(SharedClientTest
     PRIVATE_CODE
     FILES
@@ -44,7 +46,7 @@ target_link_libraries(SharedClientTest
     PUBLIC
         Qt::Test
         Qt::Gui
-        Qt::WaylandClientPrivate
+        $<$<BOOL:${HAVE_WAYLAND}>:Qt::WaylandClientPrivate>
         Wayland::Server
         Threads::Threads
 )

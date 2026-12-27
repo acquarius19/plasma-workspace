@@ -316,7 +316,7 @@ void ShellContainmentModel::moveContainementToScreen(unsigned int contId, int ne
         m_corona->setScreenForContainment(cont, newScreen);
     } else {
         // If it's a desktop, for now move all desktops for all activities
-        const int oldScreen = cont->screen() >= 0 ? cont->screen() : cont->screen();
+        const int oldScreen = static_cast<int>(cont->screen());
         m_corona->swapDesktopScreens(oldScreen, newScreen);
     }
 }
@@ -359,11 +359,11 @@ void ShellContainmentModel::load()
         d.screen = cont->screen();
         d.edge = cont->location();
         d.activity = cont->activity();
-        d.isActive = cont->screen() != -1;
+        d.isActive = static_cast<int>(cont->screen()) != -1;
         d.containment = cont;
         d.image = containmentPreview(const_cast<Plasma::Containment *>(cont));
 
-        if (cont->screen() == m_screenId || (cont->screen() == -1 && cont->screen() == m_screenId)) {
+        if (static_cast<int>(cont->screen()) == m_screenId) {
             m_containments.push_back(d);
             connect(cont, &QObject::destroyed, this, &ShellContainmentModel::load);
             connect(cont, &Plasma::Containment::destroyedChanged, this, &ShellContainmentModel::load);

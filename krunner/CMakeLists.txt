@@ -27,7 +27,7 @@ target_link_libraries(krunner PRIVATE
     KF6::Crash
     KF6::Runner
     PW::KWorkspace
-    LayerShellQt::Interface
+    $<$<BOOL:${HAVE_WAYLAND}>:LayerShellQt::Interface>
 )
 target_compile_definitions(krunner PRIVATE -DPROJECT_VERSION="${PROJECT_VERSION}")
 
@@ -52,3 +52,7 @@ ecm_install_configured_files(
 )
 
 install(FILES completions/krunner.zsh RENAME _krunner DESTINATION ${KDE_INSTALL_ZSHAUTOCOMPLETEDIR})
+
+target_compile_definitions(krunner PRIVATE
+    $<$<BOOL:${WITH_WAYLAND}>:PLASMA_WITH_WAYLAND>
+)

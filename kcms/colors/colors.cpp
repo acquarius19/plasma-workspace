@@ -31,7 +31,9 @@
 #include <KConfigGroup>
 #include <KLocalizedString>
 #include <KPluginFactory>
+#if HAVE_WAYLAND
 #include <KWaylandExtras>
+#endif
 #include <KWindowSystem>
 
 #include <KIO/DeleteJob>
@@ -356,7 +358,11 @@ void KCMColors::editScheme(const QString &schemeName, QQuickItem *ctx)
         }
         if (ctx && ctx->window()) {
             if (QWindow *actualWindow = QQuickRenderControl::renderWindowFor(ctx->window())) {
+#if HAVE_WAYLAND && defined(PLASMA_WITH_WAYLAND)
                 KWaylandExtras::unexportToplevel(actualWindow);
+#else
+                Q_UNUSED(actualWindow);
+#endif
             }
         }
 
@@ -376,6 +382,8 @@ void KCMColors::editScheme(const QString &schemeName, QQuickItem *ctx)
         // However, since we pass the ID to an external process which has no idea of this
         // we need to resolve the actual window we end up showing in.
         if (QWindow *actualWindow = QQuickRenderControl::renderWindowFor(ctx->window())) {
+            Q_UNUSED(actualWindow);
+#if HAVE_WAYLAND && defined(PLASMA_WITH_WAYLAND)
             if (KWindowSystem::isPlatformX11()) {
                 args << QStringLiteral("--attach") << QString::number(actualWindow->winId());
             } else if (KWindowSystem::isPlatformWayland()) {
@@ -406,6 +414,7 @@ void KCMColors::editScheme(const QString &schemeName, QQuickItem *ctx)
                     }
                 });
             }
+#endif
         }
     }
 

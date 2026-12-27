@@ -90,20 +90,24 @@ target_sources(plasmashell_osd PRIVATE
 
 target_link_libraries(plasmashell_osd PRIVATE
     Plasma::PlasmaQuick
-    Wayland::Client
+    $<$<BOOL:${WITH_WAYLAND}>:$<$<BOOL:${WITH_WAYLAND}>:Wayland::Client>>
 )
 
-qt6_generate_wayland_protocol_client_sources(plasmashell
-    PRIVATE_CODE
-    FILES
-        ${PLASMA_WAYLAND_PROTOCOLS_DIR}/kde-screen-edge-v1.xml
-)
+if(WITH_WAYLAND)
+    qt6_generate_wayland_protocol_client_sources(plasmashell
+        PRIVATE_CODE
+        FILES
+            ${PLASMA_WAYLAND_PROTOCOLS_DIR}/kde-screen-edge-v1.xml
+    )
+endif()
 
-qt6_generate_wayland_protocol_client_sources(plasmashell_osd
-    ${private_code_option}
-    FILES
-        ${PLASMA_WAYLAND_PROTOCOLS_DIR}/plasma-shell.xml
-)
+if(WITH_WAYLAND)
+    qt6_generate_wayland_protocol_client_sources(plasmashell_osd
+        ${private_code_option}
+        FILES
+            ${PLASMA_WAYLAND_PROTOCOLS_DIR}/plasma-shell.xml
+    )
+endif()
 
 target_sources(plasmashell PRIVATE ${plasma_shell_SRCS})
 
@@ -127,17 +131,17 @@ target_link_libraries(plasmashell PRIVATE
  KF6::WidgetsAddons
  KF6::WindowSystem
  KF6::XmlGui
- LayerShellQt::Interface
+ $<$<BOOL:${HAVE_WAYLAND}>:LayerShellQt::Interface>
  Plasma::Activities
- Plasma::KWaylandClient
+ $<$<BOOL:${HAVE_WAYLAND}>:Plasma::KWaylandClient>
  Plasma::Plasma
  Plasma::PlasmaQuick
  PW::KWorkspace
  Qt::GuiPrivate # qpa/qplatformwindow_p.h
  Qt::Quick
  Qt::DBus
- Qt::WaylandClient
- Wayland::Client
+ $<$<BOOL:${WITH_WAYLAND}>:Qt::WaylandClient>
+ $<$<BOOL:${WITH_WAYLAND}>:$<$<BOOL:${WITH_WAYLAND}>:Wayland::Client>>
 )
 target_link_libraries(plasmashell PRIVATE KF6::ConfigQml)
 if (TARGET KF6::UserFeedbackCore)
@@ -179,3 +183,7 @@ if(BUILD_TESTING)
 endif()
 
 add_subdirectory(kconf_update)
+
+target_compile_definitions(plasmashell PRIVATE
+    $<$<BOOL:${WITH_WAYLAND}>:PLASMA_WITH_WAYLAND>
+)

@@ -12,12 +12,16 @@
 #include <QSocketNotifier>
 #include <QString>
 #include <QTimer>
+#ifdef PLASMA_WITH_WAYLAND
 #include <QWaylandClientExtensionTemplate>
+#endif
 
 #include <KDEDModule>
 #include <KNotification>
 
+#ifdef PLASMA_WITH_WAYLAND
 #include "qwayland-kde-output-device-v2.h"
+#endif
 #include <libudev.h>
 
 class UdevDevice
@@ -75,6 +79,8 @@ private:
     QSocketNotifier *m_notifier = nullptr;
 };
 
+#if defined(PLASMA_WITH_WAYLAND)
+#ifdef PLASMA_WITH_WAYLAND
 class OutputDevice : public QObject, public QtWayland::kde_output_device_v2
 {
     Q_OBJECT
@@ -112,7 +118,11 @@ private:
     QString m_name;
     bool m_isInitialized = false;
 };
+#endif
+#endif
 
+#if defined(PLASMA_WITH_WAYLAND)
+#ifdef PLASMA_WITH_WAYLAND
 class OutputDeviceMode : public QtWayland::kde_output_device_mode_v2
 {
 public:
@@ -122,7 +132,11 @@ public:
 protected:
     void kde_output_device_mode_v2_removed() override;
 };
+#endif
+#endif
 
+#if defined(PLASMA_WITH_WAYLAND)
+#ifdef PLASMA_WITH_WAYLAND
 class OutputDeviceRegistry : public QWaylandClientExtensionTemplate<OutputDeviceRegistry>, public QtWayland::kde_output_device_registry_v2
 {
     Q_OBJECT
@@ -144,6 +158,8 @@ protected:
 private:
     std::vector<std::unique_ptr<OutputDevice>> m_outputDevices;
 };
+#endif
+#endif
 
 class KdedDeviceNotifications : public KDEDModule
 {
@@ -154,7 +170,11 @@ public:
     KdedDeviceNotifications(QObject *parent, const QVariantList &args);
     ~KdedDeviceNotifications() override;
 
+#if defined(PLASMA_WITH_WAYLAND)
+#ifdef PLASMA_WITH_WAYLAND
     void setupWaylandOutputListener();
+#endif
+#endif
 
     Q_SCRIPTABLE void dismissUsbDeviceAdded();
 
@@ -168,7 +188,9 @@ private:
     QHash<QString, QString> m_displayNames;
     QList<QString> m_removableDevices;
 
+#ifdef PLASMA_WITH_WAYLAND
     OutputDeviceRegistry *m_outputRegistry = nullptr;
+#endif
     QList<QString> m_recentlyRemovedOutputs;
     bool m_initialOutputsReceived = false;
     int m_lastOutputCount = 0;

@@ -19,7 +19,9 @@
 #include <KConfigGroup>
 #include <KSharedConfig>
 
+#if HAVE_WAYLAND
 #include <LayerShellQt/Shell>
+#endif
 
 #include <PlasmaQuick/PlasmaQuick>
 

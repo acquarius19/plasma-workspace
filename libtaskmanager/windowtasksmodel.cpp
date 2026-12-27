@@ -50,7 +50,11 @@ WindowTasksModel::Private::~Private()
 void WindowTasksModel::Private::initSourceTasksModel()
 {
     if (!sourceTasksModel) {
+        #if defined(PLASMA_WITH_WAYLAND)
         sourceTasksModel = new WaylandTasksModel();
+        #else
+        sourceTasksModel = nullptr;
+        #endif
     }
 
     q->setSourceModel(sourceTasksModel);

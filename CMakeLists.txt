@@ -63,7 +63,21 @@ find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS
                     ShaderTools Sql Svg Widgets)
 
 find_package(Qt6GuiPrivate ${REQUIRED_QT_VERSION} REQUIRED NO_MODULE)
-find_package(Qt6WaylandClientPrivate ${REQUIRED_QT_VERSION} REQUIRED NO_MODULE)
+option(WITH_WAYLAND "Build Wayland client integration" ON)
+if(WITH_WAYLAND)
+    option(WITH_WAYLAND "Build Wayland client integration" ON)
+if(WITH_WAYLAND)
+    find_package(Qt6WaylandClientPrivate ${REQUIRED_QT_VERSION} REQUIRED NO_MODULE)
+    set(HAVE_WAYLAND TRUE)
+else()
+    set(HAVE_WAYLAND FALSE)
+endif()
+add_compile_definitions(HAVE_WAYLAND=$<BOOL:${HAVE_WAYLAND}>)
+    set(HAVE_WAYLAND TRUE)
+else()
+    set(HAVE_WAYLAND FALSE)
+endif()
+add_compile_definitions(HAVE_WAYLAND=$<BOOL:${HAVE_WAYLAND}>)
 
 find_package(QCoro6 REQUIRED COMPONENTS Core)
 find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS
@@ -74,7 +88,11 @@ find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS
                     OPTIONAL_COMPONENTS DocTools)
 find_package(Plasma ${PROJECT_DEP_VERSION} REQUIRED)
 find_package(PlasmaQuick ${PROJECT_DEP_VERSION} REQUIRED)
-find_package(KWayland ${PROJECT_DEP_VERSION} REQUIRED)
+if(WITH_WAYLAND)
+    if(WITH_WAYLAND)
+    find_package(KWayland ${PROJECT_DEP_VERSION} REQUIRED)
+endif()
+endif()
 find_package(PlasmaActivities ${PROJECT_DEP_VERSION} REQUIRED)
 find_package(PlasmaActivitiesStats ${PROJECT_DEP_VERSION} REQUIRED)
 find_package(KSysGuard ${PROJECT_DEP_VERSION} CONFIG)
@@ -83,12 +101,16 @@ set_package_properties(KSysGuard PROPERTIES
     TYPE REQUIRED
 )
 find_package(KF6Screen ${PROJECT_DEP_VERSION} CONFIG REQUIRED)
-find_package(LayerShellQt ${PROJECT_DEP_VERSION} CONFIG REQUIRED)
+if(WITH_WAYLAND)
+    find_package(LayerShellQt ${PROJECT_DEP_VERSION} CONFIG REQUIRED)
+endif()
 
 if (BUILD_TESTING)
     include(ECMAddTests)
     find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Test QuickTest)
-    find_package(Qt6 REQUIRED CONFIG COMPONENTS WaylandCompositor)
+    if (WITH_WAYLAND)
+        find_package(Qt6 REQUIRED CONFIG COMPONENTS WaylandCompositor)
+    endif()
 endif()
 
 find_package(KF6Kirigami ${KF6_MIN_VERSION} CONFIG)
@@ -130,7 +152,12 @@ set_package_properties(QALCULATE PROPERTIES
    TYPE REQUIRED)
 pkg_check_modules(DBus dbus-1 REQUIRED IMPORTED_TARGET)
 
-find_package(KWinDBusInterface CONFIG REQUIRED)
+if(WITH_WAYLAND)
+    find_package(KWinDBusInterface CONFIG REQUIRED)
+else()
+    find_package(KWinX11DBusInterface CONFIG REQUIRED)
+    set(KWinDBusInterface_FOUND TRUE)
+endif()
 find_package(ScreenSaverDBusInterface CONFIG REQUIRED)
 
 # Used in kcm_autostart
@@ -211,10 +238,12 @@ if(CMAKE_SYSTEM_NAME MATCHES "Linux")
     endif()
 endif()
 
-find_package(Qt6WaylandClient COMPONENTS Private)
-find_package(PlasmaWaylandProtocols 1.23.0 REQUIRED)
-find_package(Wayland REQUIRED COMPONENTS Client Server) # Server is used in autotests
+if(WITH_WAYLAND)
+    find_package(Qt6WaylandClient COMPONENTS Private)
+    find_package(PlasmaWaylandProtocols 1.23.0 REQUIRED)
+    find_package(Wayland REQUIRED COMPONENTS Client Server) # Server is used in autotests
 
+endif()
 if(FONTCONFIG_FOUND)
   # kfontinst
   find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS PrintSupport)

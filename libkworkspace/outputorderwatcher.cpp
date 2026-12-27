@@ -11,6 +11,7 @@
 
 #include <QGuiApplication>
 
+#if defined(PLASMA_WITH_WAYLAND)
 #include "qwayland-kde-output-order-v1.h"
 #include <QtWaylandClient/QWaylandClientExtension>
 #include <QtWaylandClient/QtWaylandClientVersion>
@@ -63,9 +64,7 @@ OutputOrderWatcher::OutputOrderWatcher(QObject *parent)
 {
 }
 
-OutputOrderWatcher::~OutputOrderWatcher()
-{
-}
+OutputOrderWatcher::~OutputOrderWatcher() = default;
 
 QStringList OutputOrderWatcher::outputOrder() const
 {
@@ -73,5 +72,25 @@ QStringList OutputOrderWatcher::outputOrder() const
 }
 
 #include "outputorderwatcher.moc"
+#else
+class OutputOrderWatcherPrivate
+{
+public:
+    QStringList m_outputOrder;
+};
+
+OutputOrderWatcher::OutputOrderWatcher(QObject *parent)
+    : QObject(parent)
+    , d(std::make_unique<OutputOrderWatcherPrivate>())
+{
+}
+
+OutputOrderWatcher::~OutputOrderWatcher() = default;
+
+QStringList OutputOrderWatcher::outputOrder() const
+{
+    return d->m_outputOrder;
+}
+#endif
 
 #include "moc_outputorderwatcher.cpp"

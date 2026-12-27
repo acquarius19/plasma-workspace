@@ -123,7 +123,9 @@ private:
     std::optional<QColor> m_accentColor;
     QPointer<PlasmaQuick::ConfigView> m_configView;
     QPointer<QScreen> m_screenToFollow;
+#if HAVE_WAYLAND
     LayerShellQt::Window *m_layerWindow = nullptr;
+#endif
     QString m_krunnerText;
     QFuture<QString> m_krunnerFuture;
 

@@ -230,7 +230,7 @@ Families Folder::list()
     Families fam(m_isSystem);
     FamilyCont::ConstIterator it(m_fonts.begin()), end(m_fonts.end());
 
-    for (int i = 0; it != end; ++it, ++i) {
+    for (; it != end; ++it) {
         fam.items.insert(*it);
     }
 

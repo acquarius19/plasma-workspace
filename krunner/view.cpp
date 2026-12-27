@@ -26,7 +26,11 @@
 
 #include <PlasmaQuick/PlasmaQuick>
 
+#if HAVE_WAYLAND
+#if defined(PLASMA_WITH_WAYLAND)
 #include <LayerShellQt/Window>
+#endif
+#endif
 #include <algorithm>
 #include <qnamespace.h>
 
@@ -172,17 +176,20 @@ void View::positionOnScreen()
         }
     }
 
-    auto layerWindow = LayerShellQt::Window::get(this);
-    layerWindow->setAnchors(LayerShellQt::Window::AnchorTop);
-    layerWindow->setLayer(LayerShellQt::Window::LayerTop);
-    layerWindow->setScope(u"krunner"_s);
-    layerWindow->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
-    layerWindow->setMargins(margins());
-    if (m_floating) {
-        layerWindow->setScreen(screen());
-    } else {
-        layerWindow->setWantsToBeOnActiveScreen(true);
+#if defined(PLASMA_WITH_WAYLAND)
+    if (auto *layerWindow = LayerShellQt::Window::get(this)) {
+        layerWindow->setAnchors(LayerShellQt::Window::AnchorTop);
+        layerWindow->setLayer(LayerShellQt::Window::LayerTop);
+        layerWindow->setScope(u"krunner"_s);
+        layerWindow->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
+        layerWindow->setMargins(margins());
+        if (m_floating) {
+            layerWindow->setScreen(screen());
+        } else {
+            layerWindow->setWantsToBeOnActiveScreen(true);
+        }
     }
+#endif
 }
 
 void View::toggleDisplay()

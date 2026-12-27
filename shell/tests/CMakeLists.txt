@@ -7,8 +7,10 @@ set(screenpoolmanualtest_SRCS
     ${CMAKE_CURRENT_BINARY_DIR}/../screenpool-debug.cpp
     )
 add_executable(screenpoolmanualtest)
-qt6_generate_wayland_protocol_client_sources(screenpoolmanualtest FILES
-    ${PLASMA_WAYLAND_PROTOCOLS_DIR}/kde-output-order-v1.xml)
+if(WITH_WAYLAND)
+    qt6_generate_wayland_protocol_client_sources(screenpoolmanualtest FILES
+        ${PLASMA_WAYLAND_PROTOCOLS_DIR}/kde-output-order-v1.xml)
+endif()
 
 target_sources(screenpoolmanualtest PRIVATE ${screenpoolmanualtest_SRCS})
 target_link_libraries(screenpoolmanualtest
@@ -19,8 +21,8 @@ target_link_libraries(screenpoolmanualtest
             KF6::ConfigCore
             KF6::Service
             KF6::WindowSystem
-            Plasma::KWaylandClient
-            Wayland::Client
+            $<$<BOOL:${HAVE_WAYLAND}>:Plasma::KWaylandClient>
+            $<$<BOOL:${WITH_WAYLAND}>:Wayland::Client>
             PW::KWorkspace
                         )
 if(QT_QTOPENGL_FOUND)

@@ -27,11 +27,13 @@ kconfig_add_kcfg_files(libklipper_common_SRCS klippersettings.kcfgc)
 add_library(klipper SHARED ${libklipper_common_SRCS})
 generate_export_header(klipper)
 
-qt_generate_wayland_protocol_client_sources(klipper
-    PRIVATE_CODE
-    FILES
-        "${PLASMA_WAYLAND_PROTOCOLS_DIR}/plasma-shell.xml"
-)
+if(WITH_WAYLAND)
+    qt_generate_wayland_protocol_client_sources(klipper
+        PRIVATE_CODE
+        FILES
+            "${PLASMA_WAYLAND_PROTOCOLS_DIR}/plasma-shell.xml"
+    )
+endif()
 
 target_link_libraries(klipper
     Qt::Concurrent
@@ -53,8 +55,8 @@ target_link_libraries(klipper
     KF6::WindowSystem
     KF6::XmlGui
     Plasma::PlasmaQuick
-    Wayland::Client
-    LayerShellQt::Interface
+    $<$<BOOL:${WITH_WAYLAND}>:Wayland::Client>
+    $<$<BOOL:${HAVE_WAYLAND}>:LayerShellQt::Interface>
     ZLIB::ZLIB
 )
 
@@ -80,3 +82,7 @@ endif()
 ecm_qt_install_logging_categories(EXPORT KLIPPER FILE klipper.categories DESTINATION ${KDE_INSTALL_LOGGINGCATEGORIESDIR})
 
 add_subdirectory(kconf_update)
+
+target_compile_definitions(klipper PRIVATE
+    $<$<BOOL:${WITH_WAYLAND}>:PLASMA_WITH_WAYLAND>
+)

@@ -67,12 +67,14 @@ ecm_target_qml_sources(org.kde.plasma.notifications SOURCES
     NotificationPopup.qml
 )
 
-qt_generate_wayland_protocol_client_sources(org.kde.plasma.notifications
-    PRIVATE_CODE
-    FILES
-        "${PLASMA_WAYLAND_PROTOCOLS_DIR}/plasma-shell.xml"
-        "${Wayland_DATADIR}/wayland.xml"
-)
+if(WITH_WAYLAND)
+    qt_generate_wayland_protocol_client_sources(org.kde.plasma.notifications
+        PRIVATE_CODE
+        FILES
+            "${PLASMA_WAYLAND_PROTOCOLS_DIR}/plasma-shell.xml"
+            "${Wayland_DATADIR}/wayland.xml"
+    )
+endif()
 
 target_link_libraries(org.kde.plasma.notifications PRIVATE
                       Qt::Gui
@@ -88,7 +90,7 @@ target_link_libraries(org.kde.plasma.notifications PRIVATE
                       KF6::Notifications # for KNotificationJobUiDelegate
                       KF6::Service # KSycoca
                       PW::LibNotificationManager
-                      Wayland::Client
+                      $<$<BOOL:${WITH_WAYLAND}>:Wayland::Client>
                       )
 
 ecm_qt_declare_logging_category(org.kde.plasma.notifications

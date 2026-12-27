@@ -13,7 +13,7 @@ target_link_libraries(ksplashqml
     KF6::Package
     Plasma::PlasmaQuick
     PW::KWorkspace
-    LayerShellQt::Interface
+    $<$<BOOL:${HAVE_WAYLAND}>:LayerShellQt::Interface>
    )
 
 ecm_qt_declare_logging_category(ksplashqml

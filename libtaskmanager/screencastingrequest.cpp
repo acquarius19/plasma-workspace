@@ -45,7 +45,11 @@ void ScreencastingRequest::setUuid(const QString &uuid)
         if (!m_screenCasting) {
             m_screenCasting = std::make_unique<Screencasting>();
         }
+        #if defined(PLASMA_WITH_WAYLAND)
         setStream(m_screenCasting->createWindowStream(m_uuid, Screencasting::pointer_hidden));
+        #else
+        setStream(std::unique_ptr<ScreencastingStream>{});
+        #endif
     }
 }
 
@@ -68,7 +72,11 @@ void ScreencastingRequest::setOutputName(const QString &outputName)
         if (!m_screenCasting) {
             m_screenCasting = std::make_unique<Screencasting>();
         }
+        #if defined(PLASMA_WITH_WAYLAND)
         setStream(m_screenCasting->createOutputStream(m_outputName, Screencasting::pointer_hidden));
+        #else
+        setStream(std::unique_ptr<ScreencastingStream>{});
+        #endif
     }
 }
 

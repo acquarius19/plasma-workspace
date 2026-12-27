@@ -9,7 +9,9 @@
 #include "panelshadows_p.h"
 #include "shellcorona.h"
 
+#if HAVE_WAYLAND
 #include <LayerShellQt/Window>
+#endif
 
 #include <QAction>
 #include <QDebug>
@@ -30,8 +32,10 @@
 #include <PlasmaQuick/Dialog>
 #include <PlasmaQuick/PlasmaQuick>
 
+#if HAVE_WAYLAND
 #include <KWayland/Client/plasmashell.h>
 #include <KWayland/Client/surface.h>
+#endif
 
 #include <chrono>
 
@@ -44,12 +48,24 @@ PanelRulerView::PanelRulerView(Plasma::Containment *containment, PanelView *pane
     , m_panelView(panelView)
     , m_mainConfigView(mainConfigView)
 {
+#if HAVE_WAYLAND
     m_layerWindow = LayerShellQt::Window::get(this);
+#endif
+#if HAVE_WAYLAND
     m_layerWindow->setLayer(LayerShellQt::Window::LayerTop);
+#endif
+#if HAVE_WAYLAND
     m_layerWindow->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
+#endif
+#if HAVE_WAYLAND
     m_layerWindow->setScope(QStringLiteral("dock"));
+#endif
+#if HAVE_WAYLAND
     m_layerWindow->setCloseOnDismissed(false);
+#endif
+#if HAVE_WAYLAND
     m_layerWindow->setScreen(m_panelView->screen());
+#endif
 
     setScreen(m_panelView->screen());
 
@@ -64,13 +80,12 @@ void PanelRulerView::syncPanelLocation()
         return;
     }
 
-    QScreen *screen = m_panelView->screen();
     const int screenId = m_panelView->containment()->screen();
     if (screenId == -1) {
         return;
     }
 
-    const QRect available = m_containment->corona()->availableScreenRect(screenId);
+    [[maybe_unused]] const QRect available = m_containment->corona()->availableScreenRect(screenId);
 
     switch (m_containment->location()) {
     case Plasma::Types::TopEdge:
@@ -90,60 +105,88 @@ void PanelRulerView::syncPanelLocation()
     switch (m_containment->location()) {
     case Plasma::Types::LeftEdge:
     case Plasma::Types::RightEdge:
+#if HAVE_WAYLAND
         m_layerWindow->setDesiredSize(QSize(mainItem()->implicitWidth(), available.height()));
+#endif
         break;
     case Plasma::Types::TopEdge:
     case Plasma::Types::BottomEdge:
     default:
+#if HAVE_WAYLAND
         m_layerWindow->setDesiredSize(QSize(available.width(), mainItem()->implicitHeight()));
+#endif
         break;
     }
 
+#if HAVE_WAYLAND
     m_layerWindow->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
+#endif
+#if HAVE_WAYLAND
     LayerShellQt::Window::Anchors anchors;
+#endif
 
     switch (m_containment->location()) {
     case Plasma::Types::TopEdge:
+#if HAVE_WAYLAND
         anchors.setFlag(LayerShellQt::Window::AnchorTop);
+#endif
         break;
     case Plasma::Types::LeftEdge:
+#if HAVE_WAYLAND
         anchors.setFlag(LayerShellQt::Window::AnchorLeft);
+#endif
         break;
     case Plasma::Types::RightEdge:
+#if HAVE_WAYLAND
         anchors.setFlag(LayerShellQt::Window::AnchorRight);
+#endif
         break;
     case Plasma::Types::BottomEdge:
     default:
+#if HAVE_WAYLAND
         anchors.setFlag(LayerShellQt::Window::AnchorBottom);
+#endif
         break;
     }
 
     if (m_containment->formFactor() == Plasma::Types::Horizontal) {
         switch (m_panelView->alignment()) {
         case Qt::AlignLeft:
+#if HAVE_WAYLAND
             anchors.setFlag(LayerShellQt::Window::AnchorLeft);
+#endif
             break;
         case Qt::AlignCenter:
             break;
         case Qt::AlignRight:
+#if HAVE_WAYLAND
             anchors.setFlag(LayerShellQt::Window::AnchorRight);
+#endif
             break;
         }
     } else {
         switch (m_panelView->alignment()) {
         case Qt::AlignLeft:
+#if HAVE_WAYLAND
             anchors.setFlag(LayerShellQt::Window::AnchorTop);
+#endif
             break;
         case Qt::AlignCenter:
             break;
         case Qt::AlignRight:
+#if HAVE_WAYLAND
             anchors.setFlag(LayerShellQt::Window::AnchorBottom);
+#endif
             break;
         }
     }
 
+#if HAVE_WAYLAND
     // m_layerWindow->setMargins(margins);
+#endif
+#if HAVE_WAYLAND
     m_layerWindow->setAnchors(anchors);
+#endif
 
     requestUpdate();
 }

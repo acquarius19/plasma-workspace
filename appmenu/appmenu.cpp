@@ -20,11 +20,14 @@
 #include <QMenu>
 #include <QPainter>
 #include <QRasterWindow>
+#include <QScreen>
+#if defined(PLASMA_WITH_WAYLAND)
 #include <private/qwaylanddisplay_p.h>
 #include <private/qwaylandinputdevice_p.h>
 #include <private/qwaylandwindow_p.h>
 
 #include <PlasmaQuick/PlasmaShellWaylandIntegration>
+#endif
 
 #include <kpluginfactory.h>
 
@@ -216,9 +219,11 @@ void AppMenuModule::slotShowMenu(int x, int y, const QString &serviceName, const
             toplevelWindow->QObject::setParent(menu);
             toplevelWindow->setGeometry(QRect(screenRect.topLeft(), QSize(1, 1)));
 
+            #if defined(PLASMA_WITH_WAYLAND)
             auto integration = PlasmaShellWaylandIntegration::get(toplevelWindow);
             integration->setRole(QtWayland::org_kde_plasma_surface::role_tooltip);
-            integration->setPosition({x - 1, y - 1});
+                        integration->setPosition({x - 1, y - 1});
+            #endif
             toplevelWindow->show();
             connect(m_menu, &QMenu::aboutToShow, toplevelWindow, [toplevelWindow, this] {
                 m_menu->windowHandle()->setTransientParent(toplevelWindow);
@@ -258,6 +263,7 @@ void AppMenuModule::reconfigure()
 void AppMenuModule::ensureSerial(QWindow *w)
 {
     // HACK we need an input serial to create popups but Qt only sets them on click
+    #if defined(PLASMA_WITH_WAYLAND)
     if (auto waylandApp = qGuiApp->nativeInterface<QNativeInterface::QWaylandApplication>()) {
         if (!waylandApp->lastInputSerial()) {
             auto waylandWindow = dynamic_cast<QtWaylandClient::QWaylandWindow *>(w->handle());
@@ -271,6 +277,9 @@ void AppMenuModule::ensureSerial(QWindow *w)
             }
         }
     }
+    #else
+    Q_UNUSED(w);
+    #endif
 }
 
 #include "appmenu.moc"

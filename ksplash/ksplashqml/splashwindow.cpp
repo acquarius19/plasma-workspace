@@ -18,7 +18,9 @@
 #include <QSurfaceFormat>
 #include <QTimer>
 
+#if HAVE_WAYLAND
 #include <LayerShellQt/Window>
+#endif
 
 #include <KPackage/Package>
 #include <KPackage/PackageLoader>
@@ -32,6 +34,7 @@ SplashWindow::SplashWindow(QQmlEngine *engine, bool testing, bool window, const 
     , m_window(window)
     , m_theme(theme)
 {
+#if HAVE_WAYLAND
     if (auto layerShellWindow = LayerShellQt::Window::get(this)) {
         layerShellWindow->setScope(QStringLiteral("splash"));
         layerShellWindow->setLayer(LayerShellQt::Window::LayerOverlay);
@@ -39,6 +42,7 @@ SplashWindow::SplashWindow(QQmlEngine *engine, bool testing, bool window, const 
         layerShellWindow->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityExclusive);
         layerShellWindow->setScreen(screen);
     }
+#endif
 
     setCursor(Qt::BlankCursor);
     setScreen(screen);

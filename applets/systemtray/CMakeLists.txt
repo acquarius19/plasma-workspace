@@ -89,3 +89,7 @@ if(BUILD_TESTING)
   add_subdirectory(autotests)
   add_subdirectory(tests)
 endif()
+
+target_compile_definitions(systemtray_static PRIVATE
+    $<$<BOOL:${WITH_WAYLAND}>:PLASMA_WITH_WAYLAND>
+)

@@ -45,7 +45,9 @@ private:
     Plasma::Containment *const m_containment;
     PanelView *const m_panelView;
     PanelConfigView *const m_mainConfigView;
+#if HAVE_WAYLAND
     LayerShellQt::Window *m_layerWindow = nullptr;
+#endif
 };
 
 class PanelConfigView : public PlasmaQuick::PopupPlasmaWindow

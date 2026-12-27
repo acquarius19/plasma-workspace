@@ -14,7 +14,9 @@
 #include "debug.h"
 
 #include <KStartupInfo>
+#if defined(PLASMA_WITH_WAYLAND)
 #include <KWaylandExtras>
+#endif
 #include <KWindowSystem>
 #include <QDebug>
 
@@ -76,6 +78,9 @@ void Server::invokeAction(uint notificationId,
                           Notifications::InvokeBehavior behavior,
                           QWindow *window)
 {
+    Q_UNUSED(xdgActivationAppId);
+    Q_UNUSED(window);
+    #if defined(PLASMA_WITH_WAYLAND)
     if (KWindowSystem::isPlatformWayland()) {
         auto tokenFuture = KWaylandExtras::xdgActivationToken(window, xdgActivationAppId);
         tokenFuture.then(this, [this, actionName, notificationId, behavior](const QString &token) {
@@ -85,7 +90,8 @@ void Server::invokeAction(uint notificationId,
                 Q_EMIT d->CloseNotification(notificationId);
             }
         });
-    } else {
+    }
+    #else
         KStartupInfoId startupId;
         startupId.initId();
 
@@ -95,7 +101,8 @@ void Server::invokeAction(uint notificationId,
         if (behavior & Notifications::Close) {
             Q_EMIT d->CloseNotification(notificationId);
         }
-    }
+
+    #endif
 }
 
 void Server::reply(const QString &dbusService, uint notificationId, const QString &text, Notifications::InvokeBehavior behavior)

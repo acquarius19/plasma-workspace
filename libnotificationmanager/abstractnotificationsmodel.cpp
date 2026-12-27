@@ -20,7 +20,9 @@
 #include <KIO/CommandLauncherJob>
 #include <KLocalizedString>
 #include <KShell>
+#if defined(PLASMA_WITH_WAYLAND)
 #include <KWaylandExtras>
+#endif
 #include <KWindowSystem>
 
 #include <algorithm>
@@ -601,11 +603,14 @@ void AbstractNotificationsModel::configure(const QString &desktopEntry, const QS
         job->start();
     };
 
+    #if defined(PLASMA_WITH_WAYLAND)
     if (KWindowSystem::isPlatformWayland()) {
         KWaylandExtras::xdgActivationToken(window(), systemSettings).then(job, startWithToken);
-    } else {
-        startWithToken({});
     }
+    #else
+        startWithToken({});
+
+    #endif
 }
 
 #include "moc_abstractnotificationsmodel.cpp"

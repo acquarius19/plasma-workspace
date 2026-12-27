@@ -18,7 +18,9 @@
 #include <QDBusConnection>
 
 #include <KStartupInfo>
+#if defined(PLASMA_WITH_WAYLAND)
 #include <KWaylandExtras>
+#endif
 #include <KWindowSystem>
 
 using namespace Qt::StringLiterals;
@@ -84,6 +86,7 @@ void Portal::removeNotification(uint notificationId)
 
 void Portal::invokeAction(uint notificationId, const QString &actionId, const QVariant &target, const QString &response, QWindow *window)
 {
+    Q_UNUSED(window);
     const auto idPair = m_idMap.value(notificationId);
 
     const auto [appId, portalNotificationId] = idPair;
@@ -129,19 +132,22 @@ void Portal::invokeAction(uint notificationId, const QString &actionId, const QV
         }
     };
 
+    #if defined(PLASMA_WITH_WAYLAND)
     if (KWindowSystem::isPlatformWayland()) {
         KWaylandExtras::xdgActivationToken(window, appId).then(this, [activateWithPlatformData](const QString &token) {
             activateWithPlatformData({
                 {u"activation-token"_s, token},
             });
         });
-    } else {
+    }
+    #else
         KStartupInfoId startupId;
         startupId.initId();
         activateWithPlatformData({
             {u"desktop-startup-id"_s, QString::fromUtf8(startupId.id())},
         });
-    }
+
+    #endif
 }
 
 void Portal::AddNotification(const QString &appId, const QString &portalNotificationId, const QVariantMap &props)

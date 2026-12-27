@@ -16,7 +16,9 @@ SPDX-License-Identifier: LGPL-2.1-or-later
 
 #include <qpa/qplatformnativeinterface.h>
 
+#if defined(PLASMA_WITH_WAYLAND)
 #include <wayland-client-core.h>
+#endif
 
 #include <abstracttasksmodel.h>
 #include <windowtasksmodel.h>
@@ -39,7 +41,10 @@ int main(int argc, char *argv[])
     TaskManager::WindowTasksModel tasksModel(&a);
 
     //
+#if defined(PLASMA_WITH_WAYLAND)
     auto native = qGuiApp->platformNativeInterface();
+#endif
+    #if defined(PLASMA_WITH_WAYLAND)
     auto display = static_cast<struct ::wl_display *>(native->nativeResourceForIntegration("wl_display"));
     if (display) {
         // fetch all window IDs
@@ -47,6 +52,7 @@ int main(int argc, char *argv[])
         // fetch all window properties
         wl_display_roundtrip(display);
     }
+    #endif
 
     KSharedConfig::Ptr config = KSharedConfig::openStateConfig();
 

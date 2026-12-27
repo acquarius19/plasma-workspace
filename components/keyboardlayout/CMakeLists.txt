@@ -4,12 +4,18 @@ set_source_files_properties(org.kde.KeyboardLayouts.xml
         PROPERTIES INCLUDE layoutnames.h)
 
 qt_add_dbus_interface(keyboardlayoutplugin_SRCS "org.kde.KeyboardLayouts.xml" keyboard_layout_interface)
-qt_add_dbus_interface(keyboardlayoutplugin_SRCS "${KWIN_VIRTUALKEYBOARD_INTERFACE}" virtualkeyboard_interface)
+
+set(_vk_sources)
+if(KWIN_VIRTUALKEYBOARD_INTERFACE AND EXISTS "${KWIN_VIRTUALKEYBOARD_INTERFACE}")
+    qt_add_dbus_interface(keyboardlayoutplugin_SRCS "${KWIN_VIRTUALKEYBOARD_INTERFACE}" virtualkeyboard_interface)
+    list(APPEND _vk_sources virtualkeyboard.cpp virtualkeyboard.h)
+    target_compile_definitions(keyboardlayoutplugin PRIVATE HAVE_KWIN_VIRTUALKEYBOARD_INTERFACE=1)
+endif()
 
 target_sources(keyboardlayoutplugin PRIVATE
     keyboardlayout.cpp keyboardlayout.h
     layoutnames.cpp layoutnames.h
-    virtualkeyboard.cpp virtualkeyboard.h
+    ${_vk_sources}
     ${keyboardlayoutplugin_SRCS}
 )
 
